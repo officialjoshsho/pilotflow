@@ -1,52 +1,196 @@
-import time
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilotflow Toil Cost Calculator</title>
+    <style>
+        /* This is the 'Beautified' CSS from the first version */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
 
-def run_calculator():
-    print("=" * 40)
-    print("   Pilotflow Toil Cost Calculator")
-    print("=" * 40)
-    print("Let's see what manual data entry is actually costing you.\n")
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
 
-    # A human dev uses 'try/except' because users inevitably type words instead of numbers
-    try:
-        hrs_week = float(input("1. Weekly hours spent typing: "))
-        hr_rate = float(input("2. Avg. hourly wage ($): "))
-        doc_vol = float(input("3. Monthly docs processed: "))
-    except ValueError:
-        print("\nWhoops! Please enter numbers only. Run the script again.")
-        return
+        .calculator-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-width: 450px;
+            width: 100%;
+        }
 
-    # Early exit if they enter zero
-    if hrs_week == 0 or hr_rate == 0:
-        print("\nNothing to calculate! Have a great day.")
-        return
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #333;
+            text-align: center;
+            margin-bottom: 5px;
+        }
 
-    # The Math (50 work weeks a year)
-    current_waste = hrs_week * 50 * hr_rate
-    software_cost = doc_vol * 12 * 0.10
+        .subtitle {
+            font-size: 16px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
 
-    # Human trick: A tiny pause makes the program feel like it's "thinking"
-    print("\nCrunching the numbers...")
-    time.sleep(1.5) 
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
 
-    print(f"\n🚨 OUCH. You're losing ${current_waste:,.2f} a year on busy work.")
-    print("-" * 40)
+        .input-group input {
+            width: calc(100% - 20px);
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #cceeff;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
 
-    # The Lead Capture
-    print("Want to see your net savings and grab 50 free credits?")
-    email = input("Drop your email address: ")
+        #run_calc {
+            width: 100%;
+            padding: 15px;
+            background-color: #0088AA;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
 
-    if "@" not in email:
-        print("\nThat doesn't look like a real email. Let's try again later.")
-        return
+        #run_calc:hover { background-color: #006688; }
 
-    # Net savings = (90% of labor cost) - Pilotflow fees
-    final_cut = (current_waste * 0.90) - software_cost
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            background-color: #fff0f0;
+            border: 1px solid #ffcccc;
+        }
 
-    print("\nSending credits to your inbox...")
-    time.sleep(1)
-    
-    print(f"\n🎉 GUARANTEED NET SAVINGS: ${final_cut:,.2f}")
-    print("Let's get to work.")
+        .cost-value {
+            font-size: 40px;
+            font-weight: 800;
+            color: #cc0000;
+            margin: 10px 0;
+        }
 
-if __name__ == "__main__":
-    run_calculator()
+        .hidden { display: none !important; }
+
+        #email_lead { margin-top: 15px; border: 1px solid #33cc33; }
+
+        #btn_reveal {
+            width: 100%;
+            padding: 15px;
+            background-color: #33cc33;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        #panel_success {
+            background-color: #e0ffe0;
+            border: 1px solid #33cc33;
+        }
+
+        .success-color { color: #006600 !important; }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <h1 class="title">Pilotflow Cost Tool</h1>
+        <p class="subtitle">Estimate the cost of manual data entry.</p>
+
+        <div class="input-group">
+            <label>Weekly manual entry hours:</label>
+            <input type="number" id="hrs_week" value="5">
+        </div>
+
+        <div class="input-group">
+            <label>Avg. hourly wage ($):</label>
+            <input type="number" id="hr_rate" value="25.00">
+        </div>
+
+        <div class="input-group">
+            <label>Monthly docs processed:</label>
+            <input type="number" id="doc_vol" value="200">
+        </div>
+
+        <button id="run_calc">Calculate Annual Waste</button>
+
+        <div id="panel_pain" class="result-box hidden">
+            <h2>You are losing:</h2>
+            <p><span class="cost-value">$<span id="txt_waste">0</span></span></p>
+            <p>Enter your email to see your potential savings.</p>
+            <input type="email" id="email_lead" placeholder="Your email address" style="width: 100%; padding: 10px; border-radius: 5px;">
+            <button id="btn_reveal">Reveal Savings</button>
+        </div>
+
+        <div id="panel_success" class="result-box hidden">
+            <h2 class="success-color">🎉 Estimated Annual Savings:</h2>
+            <p><span class="cost-value success-color">$<span id="txt_savings">0</span></span></p>
+            <p>Your free credits have been sent!</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Helper to grab elements quickly
+            const $ = (id) => document.getElementById(id);
+
+            let annualBurn = 0;
+            let softwareFee = 0;
+
+            // Step 1: Calculate the 'Waste'
+            $('run_calc').addEventListener('click', () => {
+                const hrs = +$('hrs_week').value;
+                const rate = +$('hr_rate').value;
+                const docs = +$('doc_vol').value;
+
+                if (!hrs || !rate) return alert("Please fill in the numbers first.");
+
+                annualBurn = hrs * 50 * rate;
+                softwareFee = docs * 12 * 0.10;
+
+                $('txt_waste').innerText = annualBurn.toLocaleString();
+                $('panel_pain').classList.remove('hidden');
+                $('run_calc').style.display = 'none';
+            });
+
+            // Step 2: Show the Savings
+            $('btn_reveal').addEventListener('click', () => {
+                const email = $('email_lead').value;
+                if (!email.includes('@')) return alert("Enter a valid email, please.");
+
+                const savings = (annualBurn * 0.90) - softwareFee;
+                $('txt_savings').innerText = savings.toLocaleString();
+
+                $('panel_pain').classList.add('hidden');
+                $('panel_success').classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
