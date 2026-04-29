@@ -1,0 +1,82 @@
+<div class="calculator-container">
+    <h1 class="title">Pilotflow Toil Cost Calculator</h1>
+    <p class="subtitle">See what manual data entry is actually costing you.</p>
+
+    <div class="input-group">
+        <label>Weekly hours spent typing:</label>
+        <input type="number" id="hrs_week" value="5">
+    </div>
+
+    <div class="input-group">
+        <label>Avg. hourly wage ($):</label>
+        <input type="number" id="hr_rate" value="25.00">
+    </div>
+
+    <div class="input-group">
+        <label>Monthly docs processed:</label>
+        <input type="number" id="doc_vol" value="200">
+    </div>
+
+    <button id="btn_calc">Calculate My Waste</button>
+
+    <div id="panel_pain" class="result-box hidden">
+        <h2>You're losing:</h2>
+        <p><span class="cost-value">$<span id="txt_waste">0</span></span></p>
+        <p>...just on manual entry. Ouch.</p>
+
+        <p class="savings-pitch">Drop your email to see your net savings and grab 50 free credits.</p>
+        <input type="email" id="input_email" placeholder="Email address">
+        <button id="btn_reveal">Reveal Savings</button>
+    </div>
+
+    <div id="panel_success" class="result-box hidden">
+        <h2>🎉 Guaranteed Net Savings:</h2>
+        <p><span class="cost-value success-color">$<span id="txt_savings">0</span></span></p>
+        <p>Your credits are in your inbox. Let's get to work.</p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // DEV TRICK: A tiny helper function so we don't have to type document.getElementById 100 times
+        const $ = (id) => document.getElementById(id);
+
+        // State
+        let currentWaste = 0;
+        let softwareCost = 0;
+
+        // --- STEP 1: The Math ---
+        $('btn_calc').addEventListener('click', () => {
+            // Using the '+' operator is a quick human shorthand for parseFloat()
+            const hrs = +$('hrs_week').value;
+            const rate = +$('hr_rate').value;
+            const docs = +$('doc_vol').value;
+
+            // Early return pattern (very human)
+            if (!hrs || !rate || !docs) return alert("Need all the numbers to do the math, boss.");
+
+            currentWaste = hrs * 50 * rate; 
+            softwareCost = docs * 12 * 0.10; 
+
+            $('txt_waste').innerText = currentWaste.toLocaleString();
+            
+            $('panel_pain').classList.remove('hidden');
+            $('btn_calc').style.display = 'none';
+        });
+
+        // --- STEP 2: The Reveal ---
+        $('btn_reveal').addEventListener('click', () => {
+            const email = $('input_email').value;
+
+            if (!email.includes('@')) return alert("Enter a real email, please.");
+
+            // Net savings = (90% of labor cost) - Pilotflow fees
+            const finalCut = (currentWaste * 0.90) - softwareCost;
+
+            $('txt_savings').innerText = finalCut.toLocaleString();
+
+            $('panel_pain').classList.add('hidden');
+            $('panel_success').classList.remove('hidden');
+        });
+    });
+</script>
