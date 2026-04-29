@@ -1,82 +1,52 @@
-<div class="calculator-container">
-    <h1 class="title">Pilotflow Toil Cost Calculator</h1>
-    <p class="subtitle">See what manual data entry is actually costing you.</p>
+import time
 
-    <div class="input-group">
-        <label>Weekly hours spent typing:</label>
-        <input type="number" id="hrs_week" value="5">
-    </div>
+def run_calculator():
+    print("=" * 40)
+    print("   Pilotflow Toil Cost Calculator")
+    print("=" * 40)
+    print("Let's see what manual data entry is actually costing you.\n")
 
-    <div class="input-group">
-        <label>Avg. hourly wage ($):</label>
-        <input type="number" id="hr_rate" value="25.00">
-    </div>
+    # A human dev uses 'try/except' because users inevitably type words instead of numbers
+    try:
+        hrs_week = float(input("1. Weekly hours spent typing: "))
+        hr_rate = float(input("2. Avg. hourly wage ($): "))
+        doc_vol = float(input("3. Monthly docs processed: "))
+    except ValueError:
+        print("\nWhoops! Please enter numbers only. Run the script again.")
+        return
 
-    <div class="input-group">
-        <label>Monthly docs processed:</label>
-        <input type="number" id="doc_vol" value="200">
-    </div>
+    # Early exit if they enter zero
+    if hrs_week == 0 or hr_rate == 0:
+        print("\nNothing to calculate! Have a great day.")
+        return
 
-    <button id="btn_calc">Calculate My Waste</button>
+    # The Math (50 work weeks a year)
+    current_waste = hrs_week * 50 * hr_rate
+    software_cost = doc_vol * 12 * 0.10
 
-    <div id="panel_pain" class="result-box hidden">
-        <h2>You're losing:</h2>
-        <p><span class="cost-value">$<span id="txt_waste">0</span></span></p>
-        <p>...just on manual entry. Ouch.</p>
+    # Human trick: A tiny pause makes the program feel like it's "thinking"
+    print("\nCrunching the numbers...")
+    time.sleep(1.5) 
 
-        <p class="savings-pitch">Drop your email to see your net savings and grab 50 free credits.</p>
-        <input type="email" id="input_email" placeholder="Email address">
-        <button id="btn_reveal">Reveal Savings</button>
-    </div>
+    print(f"\n🚨 OUCH. You're losing ${current_waste:,.2f} a year on busy work.")
+    print("-" * 40)
 
-    <div id="panel_success" class="result-box hidden">
-        <h2>🎉 Guaranteed Net Savings:</h2>
-        <p><span class="cost-value success-color">$<span id="txt_savings">0</span></span></p>
-        <p>Your credits are in your inbox. Let's get to work.</p>
-    </div>
-</div>
+    # The Lead Capture
+    print("Want to see your net savings and grab 50 free credits?")
+    email = input("Drop your email address: ")
 
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // DEV TRICK: A tiny helper function so we don't have to type document.getElementById 100 times
-        const $ = (id) => document.getElementById(id);
+    if "@" not in email:
+        print("\nThat doesn't look like a real email. Let's try again later.")
+        return
 
-        // State
-        let currentWaste = 0;
-        let softwareCost = 0;
+    # Net savings = (90% of labor cost) - Pilotflow fees
+    final_cut = (current_waste * 0.90) - software_cost
 
-        // --- STEP 1: The Math ---
-        $('btn_calc').addEventListener('click', () => {
-            // Using the '+' operator is a quick human shorthand for parseFloat()
-            const hrs = +$('hrs_week').value;
-            const rate = +$('hr_rate').value;
-            const docs = +$('doc_vol').value;
+    print("\nSending credits to your inbox...")
+    time.sleep(1)
+    
+    print(f"\n🎉 GUARANTEED NET SAVINGS: ${final_cut:,.2f}")
+    print("Let's get to work.")
 
-            // Early return pattern (very human)
-            if (!hrs || !rate || !docs) return alert("Need all the numbers to do the math, boss.");
-
-            currentWaste = hrs * 50 * rate; 
-            softwareCost = docs * 12 * 0.10; 
-
-            $('txt_waste').innerText = currentWaste.toLocaleString();
-            
-            $('panel_pain').classList.remove('hidden');
-            $('btn_calc').style.display = 'none';
-        });
-
-        // --- STEP 2: The Reveal ---
-        $('btn_reveal').addEventListener('click', () => {
-            const email = $('input_email').value;
-
-            if (!email.includes('@')) return alert("Enter a real email, please.");
-
-            // Net savings = (90% of labor cost) - Pilotflow fees
-            const finalCut = (currentWaste * 0.90) - softwareCost;
-
-            $('txt_savings').innerText = finalCut.toLocaleString();
-
-            $('panel_pain').classList.add('hidden');
-            $('panel_success').classList.remove('hidden');
-        });
-    });
-</script>
+if __name__ == "__main__":
+    run_calculator()
